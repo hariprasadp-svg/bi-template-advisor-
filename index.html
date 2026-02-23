@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BI Template Advisor — SilverPush</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0D1B2A; --navy2: #1A2E42; --teal: #00B4D8; --teal-dim: #0096C7;
+    --teal-glow: rgba(0,180,216,0.18); --teal-glow2: rgba(0,180,216,0.08);
+    --yellow: #FFD166; --white: #FFFFFF; --muted: #8FA3B1;
+    --light-teal: #90E0EF; --green: #2DC653; --surface: #0F2336;
+    --surface2: #162C3E; --border: rgba(0,180,216,0.18);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    background: var(--navy); color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    height: 100vh; display: flex; flex-direction: column;
+    overflow: hidden; position: relative;
+  }
+  body::before {
+    content:''; position:fixed; inset:0;
+    background-image: linear-gradient(rgba(0,180,216,0.04) 1px,transparent 1px), linear-gradient(90deg,rgba(0,180,216,0.04) 1px,transparent 1px);
+    background-size: 40px 40px; pointer-events:none; z-index:0;
+  }
+  .orb { position:fixed; border-radius:50%; pointer-events:none; z-index:0; filter:blur(80px); animation:orbFloat 8s ease-in-out infinite alternate; }
+  .orb1 { width:400px; height:400px; background:radial-gradient(circle,rgba(0,180,216,0.12) 0%,transparent 70%); top:-100px; right:-100px; }
+  .orb2 { width:300px; height:300px; background:radial-gradient(circle,rgba(255,209,102,0.06) 0%,transparent 70%); bottom:50px; left:-50px; animation-delay:-4s; }
+  @keyframes orbFloat { from{transform:translate(0,0) scale(1)} to{transform:translate(20px,30px) scale(1.05)} }
+
+  header {
+    position:relative; z-index:10; padding:14px 24px;
+    border-bottom:1px solid var(--border);
+    background:rgba(13,27,42,0.9); backdrop-filter:blur(12px);
+    display:flex; align-items:center; justify-content:space-between; flex-shrink:0;
+  }
+  .header-brand { display:flex; align-items:center; gap:12px; }
+  .logo-mark {
+    width:36px; height:36px;
+    background:linear-gradient(135deg,var(--teal),var(--teal-dim));
+    border-radius:8px; display:flex; align-items:center; justify-content:center;
+    font-family:'Syne',sans-serif; font-weight:800; font-size:14px;
+    color:var(--navy); box-shadow:0 0 16px rgba(0,180,216,0.4);
+  }
+  .brand-text h1 { font-family:'Syne',sans-serif; font-size:15px; font-weight:700; }
+  .brand-text p { font-size:11px; color:var(--muted); font-family:'DM Mono',monospace; letter-spacing:.5px; }
+  .header-badges { display:flex; gap:8px; align-items:center; }
+  .badge { padding:4px 10px; border-radius:20px; font-size:10px; font-family:'DM Mono',monospace; font-weight:500; letter-spacing:.5px; border:1px solid; }
+  .badge-ai { background:rgba(0,180,216,0.1); border-color:var(--teal); color:var(--teal); }
+  .badge-live { background:rgba(45,198,83,0.1); border-color:var(--green); color:var(--green); display:flex; align-items:center; gap:5px; }
+  .badge-live::before { content:''; width:5px; height:5px; border-radius:50%; background:var(--green); animation:pulse 1.5s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+
+  .main { flex:1; display:flex; overflow:hidden; position:relative; z-index:1; }
+
+  .sidebar {
+    width:250px; flex-shrink:0; border-right:1px solid var(--border);
+    background:rgba(15,35,54,0.6); backdrop-filter:blur(8px);
+    display:flex; flex-direction:column; overflow-y:auto;
+    scrollbar-width:thin; scrollbar-color:var(--teal-dim) transparent;
+  }
+  .sidebar-section { padding:14px 14px 6px; }
+  .sidebar-title {
+    font-family:'DM Mono',monospace; font-size:9px; color:var(--muted);
+    letter-spacing:1.5px; text-transform:uppercase; margin-bottom:8px;
+    padding-bottom:6px; border-bottom:1px solid var(--border);
+  }
+  .template-chip {
+    display:flex; align-items:center; gap:8px; padding:7px 8px;
+    border-radius:7px; cursor:pointer; margin-bottom:3px;
+    border:1px solid transparent; transition:all .2s;
+  }
+  .template-chip:hover { background:var(--teal-glow2); border-color:var(--border); }
+  .chip-num { font-family:'DM Mono',monospace; font-size:10px; color:var(--teal); width:18px; flex-shrink:0; }
+  .chip-label { font-size:11.5px; color:rgba(255,255,255,.75); line-height:1.3; }
+  .chip-dot { width:6px; height:6px; border-radius:50%; flex-shrink:0; margin-left:auto; }
+  .quick-qs { padding:0 14px 14px; }
+  .quick-q {
+    display:block; width:100%; text-align:left;
+    background:rgba(0,180,216,0.05); border:1px solid rgba(0,180,216,0.12);
+    color:rgba(255,255,255,.7); padding:7px 9px; border-radius:7px;
+    font-size:11px; cursor:pointer; margin-bottom:4px;
+    font-family:'DM Sans',sans-serif; transition:all .2s; line-height:1.4;
+  }
+  .quick-q:hover { background:var(--teal-glow); border-color:var(--teal); color:var(--white); }
+
+  .chat-area { flex:1; display:flex; flex-direction:column; overflow:hidden; }
+  .messages {
+    flex:1; overflow-y:auto; padding:24px 28px;
+    display:flex; flex-direction:column; gap:18px;
+    scrollbar-width:thin; scrollbar-color:var(--teal-dim) transparent;
+  }
+  .msg { display:flex; gap:12px; animation:msgIn .3s ease-out; }
+  .msg.user { flex-direction:row-reverse; align-self:flex-end; max-width:75%; }
+  .msg.bot { align-self:flex-start; width:100%; max-width:820px; }
+  @keyframes msgIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+
+  .avatar {
+    width:32px; height:32px; border-radius:9px; flex-shrink:0;
+    display:flex; align-items:center; justify-content:center;
+    font-size:12px; font-weight:700; font-family:'Syne',sans-serif;
+  }
+  .avatar.bot-av { background:linear-gradient(135deg,var(--teal),var(--teal-dim)); color:var(--navy); box-shadow:0 0 12px rgba(0,180,216,0.4); }
+  .avatar.user-av { background:var(--navy2); color:var(--teal); border:1px solid var(--border); font-size:10px; }
+
+  .bubble { padding:11px 15px; border-radius:13px; font-size:13.5px; line-height:1.65; }
+  .bubble.bot-bubble { background:var(--surface); border:1px solid var(--border); border-radius:2px 13px 13px 13px; color:rgba(255,255,255,.88); }
+  .bubble.user-bubble { background:linear-gradient(135deg,rgba(0,180,216,.2),rgba(0,150,199,.15)); border:1px solid rgba(0,180,216,.3); border-radius:13px 2px 13px 13px; color:var(--white); }
+
+  .template-card { margin:10px 0 4px; background:var(--surface2); border:1px solid var(--border); border-radius:10px; overflow:hidden; }
+  .tc-header { display:flex; align-items:center; gap:10px; padding:9px 13px; border-bottom:1px solid var(--border); }
+  .tc-num { font-family:'DM Mono',monospace; font-size:10px; color:var(--navy); padding:2px 7px; border-radius:4px; font-weight:500; }
+  .tc-name { font-family:'Syne',sans-serif; font-weight:600; font-size:12.5px; color:var(--white); }
+  .tc-body { padding:9px 13px; font-size:12px; color:rgba(255,255,255,.72); line-height:1.6; }
+  .tc-link { display:inline-flex; align-items:center; gap:5px; margin-top:8px; color:var(--teal); font-size:11px; font-family:'DM Mono',monospace; text-decoration:none; transition:color .2s; }
+  .tc-link:hover { color:var(--light-teal); }
+  .label-tag { color:var(--teal); font-weight:500; font-size:10.5px; font-family:'DM Mono',monospace; display:block; margin-bottom:2px; margin-top:6px; }
+
+  .highlight { color:var(--yellow); font-weight:500; }
+  .teal-text { color:var(--teal); }
+
+  .typing { display:flex; align-items:center; gap:5px; padding:4px 0; }
+  .typing span { width:7px; height:7px; background:var(--teal); border-radius:50%; animation:bounce 1.2s infinite; opacity:.6; }
+  .typing span:nth-child(2){animation-delay:.2s} .typing span:nth-child(3){animation-delay:.4s}
+  @keyframes bounce { 0%,60%,100%{transform:translateY(0)} 30%{transform:translateY(-5px)} }
+
+  .input-bar { padding:14px 28px 18px; border-top:1px solid var(--border); background:rgba(13,27,42,0.92); backdrop-filter:blur(12px); flex-shrink:0; }
+  .input-wrap {
+    display:flex; gap:10px; align-items:flex-end;
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:13px; padding:9px 11px; transition:border-color .2s, box-shadow .2s;
+  }
+  .input-wrap:focus-within { border-color:var(--teal); box-shadow:0 0 0 3px rgba(0,180,216,.1); }
+  textarea { flex:1; background:transparent; border:none; outline:none; color:var(--white); font-family:'DM Sans',sans-serif; font-size:13.5px; resize:none; max-height:120px; min-height:22px; line-height:1.5; }
+  textarea::placeholder { color:var(--muted); }
+  .send-btn { width:34px; height:34px; background:linear-gradient(135deg,var(--teal),var(--teal-dim)); border:none; border-radius:9px; cursor:pointer; display:flex; align-items:center; justify-content:center; flex-shrink:0; transition:all .2s; box-shadow:0 2px 8px rgba(0,180,216,.3); }
+  .send-btn:hover { transform:scale(1.06); box-shadow:0 4px 14px rgba(0,180,216,.45); }
+  .send-btn svg { width:15px; height:15px; fill:var(--navy); }
+  .input-hint { font-size:10px; color:var(--muted); font-family:'DM Mono',monospace; margin-top:7px; padding-left:3px; letter-spacing:.3px; }
+</style>
+</head>
+<body>
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+
+<header>
+  <div class="header-brand">
+    <div class="logo-mark">SP</div>
+    <div class="brand-text">
+      <h1>BI Template Advisor</h1>
+      <p>SILVERPUSH · ACM DASHBOARD INTELLIGENCE</p>
+    </div>
+  </div>
+  <div class="header-badges">
+    <span class="badge badge-ai">AI POWERED</span>
+    <span class="badge badge-live">LIVE</span>
+  </div>
+</header>
+
+<div class="main">
+  <div class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-title">All 10 Templates</div>
+      <div id="templateList"></div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-title">Quick Questions</div>
+    </div>
+    <div class="quick-qs">
+      <button class="quick-q" onclick="askQ('Indian campaign needing fewer dashboard pages')">🇮🇳 Indian campaign, fewer pages?</button>
+      <button class="quick-q" onclick="askQ('Campaign with budget split defined at ACM Go-Live')">💰 Budget split campaign?</button>
+      <button class="quick-q" onclick="askQ('Client needs geo data by country and region for UAE or Saudi Arabia')">🌍 UAE/Saudi geo breakdown?</button>
+      <button class="quick-q" onclick="askQ('CS requested to add conversion data and conversion percentage to the overview')">📊 Add conversion data?</button>
+      <button class="quick-q" onclick="askQ('Multiple creatives and multiple ad types in ACM Go-Live')">🎨 Multiple creatives & ad types?</button>
+      <button class="quick-q" onclick="askQ('Campaign spans different buying types like CPM and CPV')">🛒 Multiple buying types?</button>
+      <button class="quick-q" onclick="askQ('AdOps needs to freeze or manipulate data before showing client')">🔒 Freeze or manipulate data?</button>
+      <button class="quick-q" onclick="askQ('Show me all available templates with their details')">📋 Show all templates</button>
+    </div>
+  </div>
+
+  <div class="chat-area">
+    <div class="messages" id="messages"></div>
+    <div class="input-bar">
+      <div class="input-wrap">
+        <textarea id="userInput" placeholder="Describe your campaign setup and I'll recommend the right template…" rows="1"
+          onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+        <button class="send-btn" onclick="send()">
+          <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+        </button>
+      </div>
+      <div class="input-hint">Enter to send · Shift+Enter for new line</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const TEMPLATES = [
+  { id:1, num:"01", name:"ACM Default BI Dashboard", color:"#00B4D8",
+    keywords:["acm","default","standard","automated","cs poc","campaign manager","normal","basic","regular","simple"],
+    when:"Campaign is initiated through the ACM platform by the Campaign Manager (CS) POC with no custom configuration.",
+    diff:"Standard automated reporting — no manual setup required.",
+    link:"https://reports.acm.silverpush.co/Z0FBQUFBQnBDSHF4Vjc2dzlvOG5TZXFGZDNFRm1INFREV2h3UDhOOUxlbFVhdWcwU3hVSFNodVdPUjNoaUltb1Y0dWJwdnZjTWZ3Z0ZMbE1hN3puY2plVWdVTUlHcEpZVnc9PQ==" },
+  { id:2, num:"02", name:"ACM Dashboard with Budget Split", color:"#0096C7",
+    keywords:["budget","split","budget split","go-live","go live","golive","segment","multiple budget","budget line","distributed"],
+    when:"A campaign is set up with a defined budget split in ACM Go-Live.",
+    diff:"Each budget line tracked separately — shows how total budget is distributed across segments.",
+    link:"https://reports.acm.silverpush.co/Z0FBQUFBQnBER09wMlNiUzVKQllnbUZ3UmxHaGxVWlpjUDFobFdLUnMxcGR3cXBla05ORGJocUszNVJfanBjY0lSUHl4UzRBOWFxZkVFWVdWTGdwZmdoeWw5WGhyaXNPS3c9PQ==" },
+  { id:3, num:"03", name:"Geo Page Enhancement", color:"#0077B6",
+    keywords:["geo","geography","region","country","regional","saudi","uae","arab","middle east","location","hierarch"],
+    when:"Client needs a country-to-region hierarchical view. Primarily Saudi Arabia and UAE campaigns.",
+    diff:"Dedicated GEO Page: country → region hierarchy with Impressions, VCR, CTR, VTR, Clicks. More accurate regional names.",
+    link:"#" },
+  { id:4, num:"04", name:"Addition of Conversion Data", color:"#2A9D8F",
+    keywords:["conversion","convert","conversion data","conversion %","conversion rate","cpa","actions","downstream","daily table"],
+    when:"CS requests BI to show conversion data in the Overview Page.",
+    diff:"Conversion Data and Conversion % columns added to the Overview Page Daily Table.",
+    link:"https://reports.api.silverpush.co/Z0FBQUFBQm83aW84dkh5UmI4RkhFOFNZMEhmWkswSDlfZm44VjdiR0gyb2tVUkxZTC1hV2ktNVdfMFNJNnpsXzFSUktkYmJPcUFGTWRwZmxxazBteEtDN2tMazRvRVBjcVE9PQ==" },
+  { id:5, num:"05", name:"Dashboard with Limited Pages", color:"#E76F51",
+    keywords:["limited","remove","fewer pages","demographics","device","india","indian","strip","hide","less pages","exclude","delete page"],
+    when:"CS requests removal of certain pages from the dashboard. Most common for Indian campaigns.",
+    diff:"Specific pages (Demographics, Geography, Device) removed as requested by CS.",
+    link:"https://reports.api.silverpush.co/Z0FBQUFBQm8xbnh2dS1tMEZmTm80ZEdIeVgzaEZqM0tHbDVObXBYQ0swa2lncW53bzJqRW9NLS1oMWRDRXhtdGZxVE1tM2syZDB3amtxcjViMGdnckdZVUpzZ3c3cFY0QUE9PQ==" },
+  { id:6, num:"06", name:"Quartiles Data View", color:"#8338EC",
+    keywords:["quartile","25%","50%","75%","quarter","view percentage","25 percent","50 percent","75 percent","video completion"],
+    when:"CS requests quartile-level view data in the dashboard.",
+    diff:"25%, 50%, 75% Views and Completed Views added to Overview Page Daily Table.",
+    link:"https://reports.acm.silverpush.co/Z0FBQUFBQm9uQlBpZXBTS0NhWnZnS00xMjR0Tm1HSE9rQTB6V2hOeVJmZDN3bjV2Nm9XZmtxVVZWVUVKSENXMEV6U3ZjOWxDTnpjM1IwZlFDSHprZFduSnItTEZzSXc0dnc9PQ==" },
+  { id:7, num:"07", name:"Single Creative + Single Ad Type", color:"#F4A261",
+    keywords:["single creative","one creative","single ad type","one ad type","1 creative","1 ad","creative preview","overview only"],
+    when:"ACM Go-Live creative section has exactly one creative and one ad type.",
+    diff:"Creative Section shows a creative preview. Daily Performance Breakdown shows Overview section only.",
+    link:"https://reports.acm.silverpush.co/Z0FBQUFBQnBDSHF4Vjc2dzlvOG5TZXFGZDNFRm1INFREV2h3UDhOOUxlbFVhdWcwU3hVSFNodVdPUjNoaUltb1Y0dWJwdnZjTWZ3Z0ZMbE1hN3puY2plVWdVTUlHcEpZVnc9PQ==" },
+  { id:8, num:"08", name:"Multiple Creative + Multiple Ad Type", color:"#E63946",
+    keywords:["multiple creative","multi creative","multiple ad type","several creative","many creative","benchmark","kpi performance","achieved vs benchmark","overall and daily","ad format"],
+    when:"ACM Go-Live has multiple creative details and multiple ad types.",
+    diff:"Creative Section: Achieved vs Benchmark KPI (Ad Format, KPI, Delivered). Daily Table: Overall + Daily breakdown.",
+    link:"#" },
+  { id:9, num:"09", name:"Multiple Buying Type Dashboard", color:"#457B9D",
+    keywords:["buying type","multiple buying","cpv","cpm","cpa","buying method","standardiz","unified","mapping","different buying","mixed buying"],
+    when:"Campaign spans multiple buying types (CPM, CPV, CPA) needing a unified view.",
+    diff:"Single dashboard for all buying types with integrated data mapping and standardized metrics.",
+    link:"https://reports.api.silverpush.co/Z0FBQUFBQm9uYkxzSEVtNXFwUjZNdVhGS0JlTUI2RXNVclBLSU51MG5IekFVRnlENHE5ckhUV3ZseWJPODgtYWxRSTZVZ0xnOXl4MHZZZ2xVclJ4dk5VNWh1NHMyaDAzWlE9PQ==" },
+  { id:10, num:"10", name:"Google Sheet as Source", color:"#2DC653",
+    keywords:["google sheet","gsheet","sheets","freeze","manipulate","adops","io level","insertion order","power bi","powerbi","custom data","data source","manual data"],
+    when:"AdOps needs to manipulate data, freeze data, or show IO-level data using Google Sheets as the data source.",
+    diff:"Google Sheets → Power BI pipeline (not standard ACM pipeline). Full flexibility for custom data control.",
+    link:"https://app.powerbi.com/view?r=eyJrIjoiYmYzYmJmMjAtNzZlOS00OGFjLTkwNjEtZWE4NTZiZTFjMTNkIiwidCI6IjA0YjQ2NzEwLTU2NTktNGY0Mi04M2FhLTllYTUzMjhkYjJjNSJ9" },
+];
+
+// Render sidebar
+const list = document.getElementById('templateList');
+TEMPLATES.forEach(t => {
+  const el = document.createElement('div');
+  el.className = 'template-chip';
+  el.innerHTML = `<span class="chip-num">${t.num}</span><span class="chip-label">${t.name}</span><span class="chip-dot" style="background:${t.color}"></span>`;
+  el.onclick = () => askQ(`Tell me about Template ${t.num}: ${t.name}`);
+  list.appendChild(el);
+});
+
+function matchTemplates(q) {
+  const ql = q.toLowerCase();
+  if (/all template|show all|list all|what template.*available/.test(ql)) return TEMPLATES;
+  const scores = TEMPLATES.map(t => {
+    let s = 0;
+    t.keywords.forEach(kw => { if (ql.includes(kw)) s += kw.split(' ').length; });
+    t.name.toLowerCase().split(' ').forEach(w => { if (w.length > 3 && ql.includes(w)) s += 1; });
+    return { t, s };
+  }).filter(x => x.s > 0).sort((a,b) => b.s - a.s);
+  return scores.length ? scores.slice(0,3).map(x => x.t) : null;
+}
+
+const SYSTEM_PROMPT = `You are a BI Dashboard Template Advisor for SilverPush ACM (Automated Campaign Management).
+You help Campaign Managers and CS teams choose the right YouTube BI dashboard template.
+
+The 10 available templates are:
+01. ACM Default BI Dashboard — Standard automated template for ACM-initiated campaigns. No custom config needed.
+02. ACM Dashboard with Budget Split — When budget splits are defined at ACM Go-Live.
+03. Geo Page Enhancement — Country→region hierarchical view with VCR, CTR, VTR, Clicks. Mainly Saudi Arabia & UAE.
+04. Addition of Conversion Data — CS wants Conversion Data and Conversion % in the Overview Daily Table.
+05. Dashboard with Limited Pages — CS requests removal of pages (Demographics, Geography, Device). Common for Indian campaigns.
+06. Quartiles Data View — CS wants 25%, 50%, 75%, Completed Views added to Overview Daily Table.
+07. Single Creative + Single Ad Type — One creative + one ad type in ACM Go-Live. Shows creative preview; Daily Breakdown = Overview only.
+08. Multiple Creative + Multiple Ad Type — Multiple creatives/ad types. Shows Achieved vs Benchmark KPI; Daily Table has Overall + Daily data.
+09. Multiple Buying Type Dashboard — Campaign spans buying types (CPM, CPV, CPA). Single unified dashboard with data standardization.
+10. Google Sheet as Source — AdOps needs to manipulate data, freeze data, or show IO-level data. Uses Google Sheets → Power BI pipeline.
+
+Rules:
+- Be concise and professional. Recommend by template number and name.
+- Explain clearly WHY that template fits. If multiple apply, list in priority order.
+- Keep responses short and actionable. No markdown headers or bullet formatting — write in clean prose or short lines.`;
+
+async function getAIResponse(userMsg) {
+  try {
+    const res = await fetch("https://api.anthropic.com/v1/messages", {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({
+        model:"claude-sonnet-4-20250514",
+        max_tokens:600,
+        system: SYSTEM_PROMPT,
+        messages:[{role:"user", content: userMsg}]
+      })
+    });
+    const data = await res.json();
+    return data.content?.map(c => c.text||'').join('') || null;
+  } catch(e) { return null; }
+}
+
+function renderCard(t) {
+  const link = t.link && t.link !== '#'
+    ? `<a href="${t.link}" target="_blank" class="tc-link">🔗 Open BI Dashboard →</a>`
+    : `<span style="color:var(--muted);font-size:10.5px;font-family:'DM Mono',monospace">Link to be configured</span>`;
+  return `<div class="template-card">
+    <div class="tc-header">
+      <span class="tc-num" style="background:${t.color}">${t.num}</span>
+      <span class="tc-name">${t.name}</span>
+    </div>
+    <div class="tc-body">
+      <span class="label-tag">WHEN TO USE</span>${t.when}
+      <span class="label-tag">KEY DIFFERENCE</span>${t.diff}
+      <div style="margin-top:10px">${link}</div>
+    </div>
+  </div>`;
+}
+
+function addMsg(role, html, cards=[]) {
+  const msgs = document.getElementById('messages');
+  const d = document.createElement('div');
+  d.className = `msg ${role}`;
+  const av = role==='bot'
+    ? `<div class="avatar bot-av">AI</div>`
+    : `<div class="avatar user-av">YOU</div>`;
+  d.innerHTML = `${av}<div class="bubble ${role}-bubble">${html}${cards.map(renderCard).join('')}</div>`;
+  msgs.appendChild(d);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function showTyping() {
+  const msgs = document.getElementById('messages');
+  const d = document.createElement('div');
+  d.className='msg bot'; d.id='typing';
+  d.innerHTML=`<div class="avatar bot-av">AI</div><div class="bubble bot-bubble"><div class="typing"><span></span><span></span><span></span></div></div>`;
+  msgs.appendChild(d); msgs.scrollTop=msgs.scrollHeight;
+}
+function hideTyping() { const el=document.getElementById('typing'); if(el) el.remove(); }
+
+async function send() {
+  const inp = document.getElementById('userInput');
+  const q = inp.value.trim(); if(!q) return;
+  addMsg('user', q); inp.value=''; autoResize(inp);
+  showTyping();
+  await new Promise(r => setTimeout(r, 400));
+
+  const matched = matchTemplates(q);
+  const aiText = await getAIResponse(q);
+  hideTyping();
+
+  if(aiText) {
+    const formatted = aiText
+      .replace(/Template (\d+)/g,'<span class="teal-text">Template $1</span>')
+      .replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')
+      .replace(/\n\n/g,'<br><br>').replace(/\n/g,'<br>');
+    addMsg('bot', formatted, matched && matched.length < TEMPLATES.length ? matched : []);
+  } else {
+    // fallback
+    if(!matched) {
+      addMsg('bot','I couldn\'t find a specific match. Could you share more details about the campaign — e.g. is there a budget split? Any specific pages to remove? Any geo or conversion requirements?');
+    } else if(matched.length === TEMPLATES.length) {
+      addMsg('bot',`Here are all <span class="highlight">10 BI Dashboard Templates</span>:`, TEMPLATES);
+    } else {
+      const intro = matched.length===1
+        ? `Based on your description, I recommend <span class="highlight">Template ${matched[0].num}: ${matched[0].name}</span>:`
+        : `I found <span class="highlight">${matched.length} matching templates</span> — review each to pick the best fit:`;
+      addMsg('bot', intro, matched);
+    }
+  }
+}
+
+function askQ(q) { document.getElementById('userInput').value=q; send(); }
+function handleKey(e) { if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send();} }
+function autoResize(el) { el.style.height='auto'; el.style.height=Math.min(el.scrollHeight,120)+'px'; }
+
+window.onload = () => {
+  setTimeout(() => {
+    addMsg('bot', `Welcome to the <span class="highlight">BI Template Advisor</span> 👋<br><br>
+I help you pick the right SilverPush ACM dashboard template based on your campaign setup. Describe your situation and I'll recommend instantly from our <span class="teal-text">10 available templates</span>.<br><br>
+Try the <span class="teal-text">Quick Questions</span> on the left, or type your campaign details below.`);
+  }, 300);
+};
+</script>
+</body>
+</html>
